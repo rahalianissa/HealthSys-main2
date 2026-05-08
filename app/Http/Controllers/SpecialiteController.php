@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Specialite;
+use App\Models\Service;
 use Illuminate\Http\Request;
 
 class SpecialiteController extends Controller
@@ -15,13 +16,7 @@ class SpecialiteController extends Controller
 
     public function index()
     {
-        $specialites = Specialite::all();
-        return view('admin.specialites.index', compact('specialites'));
-    }
-
-    public function create()
-    {
-        return view('admin.specialites.create');
+        return redirect()->route('admin.services.index');
     }
 
     public function store(Request $request)
@@ -29,17 +24,29 @@ class SpecialiteController extends Controller
         $request->validate([
             'nom' => 'required|string|max:255|unique:specialites',
             'description' => 'nullable|string',
+            'service_id' => 'required|exists:services,id',
         ]);
 
-        Specialite::create($request->all());
+        $specialite = Specialite::create($request->all());
 
-        return redirect()->route('admin.specialites.index')
-            ->with('success', 'Spécialité ajoutée avec succès');
+        if ($request->ajax()) {
+            return response()->json([
+                'success' => true,
+                'message' => 'Spécialité ajoutée',
+                'specialite' => $specialite,
+                'service_id' => $request->service_id
+            ]);
+        }
+
+        return redirect()->route('admin.services.index');
     }
 
-    public function edit(Specialite $specialite)
+    public function show(Specialite $specialite)
     {
-        return view('admin.specialites.edit', compact('specialite'));
+        if (request()->ajax()) {
+            return response()->json($specialite);
+        }
+        return redirect()->route('admin.services.index');
     }
 
     public function update(Request $request, Specialite $specialite)
@@ -47,18 +54,36 @@ class SpecialiteController extends Controller
         $request->validate([
             'nom' => 'required|string|max:255|unique:specialites,nom,' . $specialite->id,
             'description' => 'nullable|string',
+            'service_id' => 'required|exists:services,id',
         ]);
 
         $specialite->update($request->all());
 
-        return redirect()->route('admin.specialites.index')
-            ->with('success', 'Spécialité modifiée avec succès');
+        if ($request->ajax()) {
+            return response()->json([
+                'success' => true,
+                'message' => 'Spécialité modifiée',
+                'specialite' => $specialite,
+                'service_id' => $request->service_id
+            ]);
+        }
+
+        return redirect()->route('admin.services.index');
     }
 
     public function destroy(Specialite $specialite)
     {
+        $service_id = $specialite->service_id;
         $specialite->delete();
-        return redirect()->route('admin.specialites.index')
-            ->with('success', 'Spécialité supprimée avec succès');
+
+        if (request()->ajax()) {
+            return response()->json([
+                'success' => true,
+                'message' => 'Spécialité supprimée',
+                'service_id' => $service_id
+            ]);
+        }
+
+        return redirect()->route('admin.services.index');
     }
 }

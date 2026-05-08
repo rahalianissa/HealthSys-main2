@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
-@section('page_title', 'Modifier un département')
-@section('page_subtitle', 'Mettre à jour les informations du département')
+@section('page_title', 'Modifier le service')
+@section('page_subtitle', 'Mettre à jour les informations du service')
 
 @section('content')
 
@@ -193,98 +193,67 @@
             <i class="fas fa-edit text-amber-200 text-xs"></i>
             <span class="text-white/80 text-xs font-semibold tracking-wider">MODIFICATION</span>
         </div>
-        <h1 class="text-white text-2xl lg:text-3xl font-bold mb-1">Modifier le département</h1>
-        <p class="text-white/60 text-sm">Mettez à jour les informations du département</p>
+        <h1 class="text-white text-2xl lg:text-3xl font-bold mb-1">Modifier le service</h1>
+        <p class="text-white/60 text-sm">Mettez à jour les informations du service médical</p>
     </div>
 </div>
 
 <!-- Form -->
 <div class="form-card animate-fade" style="animation-delay: 0.1s">
-    <form action="{{ route('admin.departements.update', $departement) }}" method="POST">
+    <form action="{{ route('admin.services.update', $service) }}" method="POST">
         @csrf
         @method('PUT')
 
         <!-- Informations principales -->
         <div class="form-section">
             <div class="section-title">
-                <i class="fas fa-building"></i>
-                <span>Informations du département</span>
+                <i class="fas fa-hospital"></i>
+                <span>Informations du service</span>
             </div>
             
             <div class="grid grid-cols-1 gap-5">
                 <div>
-                    <label class="form-label">Nom du département <span class="required">*</span></label>
+                    <label class="form-label">Nom du service <span class="required">*</span></label>
                     <input type="text" name="nom" class="form-input @error('nom') is-invalid @enderror" 
-                           value="{{ old('nom', $departement->nom) }}" required 
-                           placeholder="Ex: Cardiologie, Urgences, Pédiatrie...">
+                           value="{{ old('nom', $service->nom) }}" required 
+                           placeholder="Ex: Cardiologie, Dentaire, Pédiatrie...">
                     @error('nom') 
                         <div class="text-red-500 text-xs mt-1">{{ $message }}</div> 
                     @enderror
-                    <div class="info-text">
-                        <i class="fas fa-info-circle mr-1"></i>
-                        Nom unique du département
-                    </div>
                 </div>
                 
                 <div>
                     <label class="form-label">Description</label>
                     <textarea name="description" class="form-input @error('description') is-invalid @enderror" 
-                              rows="4" placeholder="Description du département...">{{ old('description', $departement->description) }}</textarea>
+                              rows="4" placeholder="Description du service...">{{ old('description', $service->description) }}</textarea>
                     @error('description') 
                         <div class="text-red-500 text-xs mt-1">{{ $message }}</div> 
                     @enderror
-                    <div class="info-text">
-                        <i class="fas fa-info-circle mr-1"></i>
-                        Informations supplémentaires sur le département
-                    </div>
                 </div>
             </div>
         </div>
 
-        <!-- Informations supplémentaires -->
+        <!-- Statistiques et Spécialités -->
         <div class="form-section">
             <div class="section-title">
-                <i class="fas fa-chart-simple"></i>
-                <span>Statistiques du département</span>
+                <i class="fas fa-chart-line"></i>
+                <span>Statistiques du service</span>
             </div>
             
             <div class="info-card">
                 <div class="info-card-item">
-                    <div class="info-label">
-                        <i class="fas fa-calendar-alt text-primary-blue mr-1"></i>
-                        Date de création
-                    </div>
-                    <div class="info-value">
-                        @if($departement->created_at)
-                            {{ \Carbon\Carbon::parse($departement->created_at)->format('d/m/Y à H:i') }}
-                        @else
-                            <span class="text-slate-400">Non disponible</span>
-                        @endif
-                    </div>
+                    <div class="info-label">Spécialités</div>
+                    <div class="info-value">{{ $service->specialites->count() }} spécialité(s)</div>
                 </div>
                 
                 <div class="info-card-item">
-                    <div class="info-label">
-                        <i class="fas fa-sync-alt text-primary-blue mr-1"></i>
-                        Dernière modification
-                    </div>
-                    <div class="info-value">
-                        @if($departement->updated_at)
-                            {{ \Carbon\Carbon::parse($departement->updated_at)->format('d/m/Y à H:i') }}
-                        @else
-                            <span class="text-slate-400">Jamais modifié</span>
-                        @endif
-                    </div>
+                    <div class="info-label">Membres</div>
+                    <div class="info-value">{{ $service->users->count() }} membre(s) affecté(s)</div>
                 </div>
-                
+
                 <div class="info-card-item">
-                    <div class="info-label">
-                        <i class="fas fa-users text-primary-blue mr-1"></i>
-                        Secrétaires
-                    </div>
-                    <div class="info-value">
-                        {{ $departement->secretaries->count() }} secrétaire(s) affecté(s)
-                    </div>
+                    <div class="info-label">Créé le</div>
+                    <div class="info-value">{{ $service->created_at->format('d/m/Y') }}</div>
                 </div>
             </div>
         </div>
@@ -292,7 +261,7 @@
         <!-- Actions -->
         <div class="form-section">
             <div class="flex justify-end gap-3">
-                <a href="{{ route('admin.departements.index') }}" class="btn-cancel">
+                <a href="{{ route('admin.services.index') }}" class="btn-cancel">
                     <i class="fas fa-times mr-2"></i> Annuler
                 </a>
                 <button type="submit" class="btn-submit">

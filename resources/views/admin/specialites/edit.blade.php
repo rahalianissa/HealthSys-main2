@@ -90,6 +90,7 @@
         width: 100%;
         transition: all 0.2s;
         font-size: 14px;
+        background-color: white;
     }
     
     .form-input:focus {
@@ -114,12 +115,6 @@
     .form-label .required {
         color: var(--danger);
         margin-left: 3px;
-    }
-    
-    .form-hint {
-        font-size: 11px;
-        color: #94a3b8;
-        margin-top: 6px;
     }
     
     .btn-submit {
@@ -159,47 +154,6 @@
         color: #1e293b;
     }
     
-    .info-card {
-        background: linear-gradient(135deg, var(--primary-bg) 0%, #e0f2fe 100%);
-        border-radius: 16px;
-        padding: 20px;
-        margin-top: 20px;
-    }
-    
-    .info-item {
-        display: flex;
-        align-items: center;
-        gap: 12px;
-        padding: 10px 0;
-    }
-    
-    .info-item:not(:last-child) {
-        border-bottom: 1px solid rgba(0, 0, 0, 0.05);
-    }
-    
-    .info-icon {
-        width: 36px;
-        height: 36px;
-        background: white;
-        border-radius: 10px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        color: var(--primary-blue);
-    }
-    
-    .info-label {
-        font-size: 12px;
-        color: #64748b;
-        font-weight: 500;
-    }
-    
-    .info-value {
-        font-size: 14px;
-        font-weight: 700;
-        color: var(--primary-dark);
-    }
-    
     @keyframes fadeInUp {
         from {
             opacity: 0;
@@ -213,18 +167,6 @@
     
     .animate-fade {
         animation: fadeInUp 0.5s ease forwards;
-    }
-    
-    .specialty-badge {
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-        background: var(--primary-bg);
-        color: var(--primary-blue);
-        padding: 6px 14px;
-        border-radius: 30px;
-        font-size: 12px;
-        font-weight: 600;
     }
 </style>
 
@@ -240,174 +182,60 @@
     </div>
 </div>
 
-<div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
-    
-    <!-- Formulaire principal -->
-    <div class="lg:col-span-2">
-        <div class="form-card animate-fade" style="animation-delay: 0.1s">
-            <form action="{{ route('admin.specialites.update', $specialite) }}" method="POST">
-                @csrf
-                @method('PUT')
+<div class="form-card animate-fade" style="animation-delay: 0.1s">
+    <form action="{{ route('admin.specialites.update', $specialite) }}" method="POST">
+        @csrf
+        @method('PUT')
 
-                <div class="form-section">
-                    <div class="section-title">
-                        <i class="fas fa-edit"></i>
-                        <span>Informations de la spécialité</span>
-                    </div>
-                    
-                    <div class="space-y-5">
-                        <!-- Nom -->
-                        <div>
-                            <label class="form-label">
-                                <i class="fas fa-tag text-primary-light mr-1"></i>
-                                Nom de la spécialité <span class="required">*</span>
-                            </label>
-                            <input type="text" 
-                                   name="nom" 
-                                   class="form-input @error('nom') is-invalid @enderror" 
-                                   value="{{ old('nom', $specialite->nom) }}" 
-                                   required
-                                   placeholder="Ex: Cardiologie, Pédiatrie...">
-                            @error('nom') 
-                                <div class="text-red-500 text-xs mt-1">{{ $message }}</div>
-                            @enderror
-                            <div class="form-hint">
-                                <i class="fas fa-info-circle mr-1"></i>
-                                Nom unique de la spécialité médicale
-                            </div>
-                        </div>
-                        
-                        <!-- Description -->
-                        <div>
-                            <label class="form-label">
-                                <i class="fas fa-align-left text-primary-light mr-1"></i>
-                                Description
-                            </label>
-                            <textarea name="description" 
-                                      class="form-input @error('description') is-invalid @enderror" 
-                                      rows="4"
-                                      placeholder="Description détaillée de la spécialité...">{{ old('description', $specialite->description) }}</textarea>
-                            @error('description') 
-                                <div class="text-red-500 text-xs mt-1">{{ $message }}</div>
-                            @enderror
-                            <div class="form-hint">
-                                <i class="fas fa-info-circle mr-1"></i>
-                                Description de la spécialité (optionnel)
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Actions -->
-                <div class="form-section">
-                    <div class="flex justify-end gap-3">
-                        <a href="{{ route('admin.specialites.index') }}" class="btn-cancel">
-                            <i class="fas fa-times"></i>
-                            Annuler
-                        </a>
-                        <button type="submit" class="btn-submit">
-                            <i class="fas fa-save"></i>
-                            Mettre à jour
-                        </button>
-                    </div>
-                </div>
-            </form>
-        </div>
-    </div>
-    
-    <!-- Sidebar Informations -->
-    <div class="lg:col-span-1">
-        <div class="animate-fade" style="animation-delay: 0.2s">
-            
-            <!-- Carte d'informations -->
-            <div class="form-card">
-                <div class="form-section">
-                    <div class="section-title">
-                        <i class="fas fa-info-circle"></i>
-                        <span>Informations</span>
-                    </div>
-                    
-                    <div class="space-y-4">
-                        <div class="flex justify-between items-center">
-                            <span class="text-slate-500 text-sm">ID</span>
-                            <span class="specialty-badge">
-                                <i class="fas fa-hashtag"></i>
-                                #{{ $specialite->id }}
-                            </span>
-                        </div>
-                        
-                        <div class="flex justify-between items-center">
-                            <span class="text-slate-500 text-sm">Statut</span>
-                            <span class="inline-flex items-center gap-1 text-success text-sm">
-                                <i class="fas fa-check-circle"></i>
-                                Actif
-                            </span>
-                        </div>
-                        
-                        <div class="flex justify-between items-center">
-                            <span class="text-slate-500 text-sm">Date de création</span>
-                            <span class="text-slate-700 text-sm font-medium">
-                                {{ $specialite->created_at ? $specialite->created_at->format('d/m/Y') : 'N/A' }}
-                            </span>
-                        </div>
-                        
-                        <div class="flex justify-between items-center">
-                            <span class="text-slate-500 text-sm">Dernière modification</span>
-                            <span class="text-slate-700 text-sm font-medium">
-                                {{ $specialite->updated_at ? $specialite->updated_at->format('d/m/Y H:i') : 'N/A' }}
-                            </span>
-                        </div>
-                    </div>
-                </div>
+        <div class="form-section">
+            <div class="section-title">
+                <i class="fas fa-edit"></i>
+                <span>Informations de la spécialité</span>
             </div>
             
-            <!-- Carte Médecins associés -->
-            @if($specialite->doctors && $specialite->doctors->count() > 0)
-            <div class="form-card mt-5">
-                <div class="form-section">
-                    <div class="section-title">
-                        <i class="fas fa-user-md"></i>
-                        <span>Médecins associés</span>
-                    </div>
-                    
-                    <div class="space-y-3">
-                        @foreach($specialite->doctors->take(5) as $doctor)
-                        <div class="flex items-center gap-3 p-2 rounded-xl hover:bg-slate-50 transition-colors">
-                            <div class="w-8 h-8 rounded-full bg-primary-bg flex items-center justify-center text-primary-blue font-bold text-sm">
-                                {{ strtoupper(substr($doctor->user->name ?? 'D', 0, 1)) }}
-                            </div>
-                            <div class="flex-1">
-                                <div class="font-medium text-sm text-slate-700">{{ $doctor->user->name ?? 'Dr. N/A' }}</div>
-                                <div class="text-xs text-slate-400">Matricule: {{ $doctor->registration_number ?? 'N/A' }}</div>
-                            </div>
-                        </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Nom -->
+                <div class="md:col-span-1">
+                    <label class="form-label">Nom de la spécialité <span class="required">*</span></label>
+                    <input type="text" name="nom" class="form-input @error('nom') is-invalid @enderror" value="{{ old('nom', $specialite->nom) }}" required placeholder="Ex: Cardiologue, Dentiste...">
+                    @error('nom') <div class="text-red-500 text-xs mt-1">{{ $message }}</div> @enderror
+                </div>
+
+                <!-- Service Parent -->
+                <div class="md:col-span-1">
+                    <label class="form-label">Service parent <span class="required">*</span></label>
+                    <select name="service_id" class="form-input @error('service_id') is-invalid @enderror" required>
+                        <option value="" disabled>Sélectionnez un service</option>
+                        @foreach($services as $service)
+                            <option value="{{ $service->id }}" {{ old('service_id', $specialite->service_id) == $service->id ? 'selected' : '' }}>
+                                {{ $service->nom }}
+                            </option>
                         @endforeach
-                        
-                        @if($specialite->doctors->count() > 5)
-                        <div class="text-center pt-2">
-                            <span class="text-xs text-primary-blue">
-                                +{{ $specialite->doctors->count() - 5 }} autre(s) médecin(s)
-                            </span>
-                        </div>
-                        @endif
-                    </div>
+                    </select>
+                    @error('service_id') <div class="text-red-500 text-xs mt-1">{{ $message }}</div> @enderror
                 </div>
-            </div>
-            @endif
-            
-            <!-- Note -->
-            <div class="info-card mt-5">
-                <div class="flex items-start gap-3">
-                    <i class="fas fa-lightbulb text-warning mt-0.5"></i>
-                    <div class="text-sm text-slate-600">
-                        <span class="font-semibold text-slate-700">Note:</span><br>
-                        La modification du nom de la spécialité affectera<br>
-                        l'affichage dans tous les profils des médecins.
-                    </div>
+                
+                <!-- Description -->
+                <div class="md:col-span-2">
+                    <label class="form-label">Description</label>
+                    <textarea name="description" class="form-input @error('description') is-invalid @enderror" rows="4" placeholder="Description de la spécialité...">{{ old('description', $specialite->description) }}</textarea>
+                    @error('description') <div class="text-red-500 text-xs mt-1">{{ $message }}</div> @enderror
                 </div>
             </div>
         </div>
-    </div>
+
+        <!-- Actions -->
+        <div class="form-section border-t border-slate-100">
+            <div class="flex justify-end gap-3">
+                <a href="{{ route('admin.specialites.index') }}" class="btn-cancel">
+                    <i class="fas fa-times"></i> Annuler
+                </a>
+                <button type="submit" class="btn-submit">
+                    <i class="fas fa-save"></i> Mettre à jour
+                </button>
+            </div>
+        </div>
+    </form>
 </div>
 
 @endsection

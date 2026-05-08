@@ -15,6 +15,58 @@
     <!-- Tailwind Engine -->
     <script src="https://cdn.tailwindcss.com"></script>
 
+    <!-- SPA ENGINE CONFIG -->
+    <script>
+        window.spaConfig = {
+            csrf: document.querySelector('meta[name="csrf-token"]').getAttribute('content'),
+            baseUrl: '{{ url('/') }}'
+        };
+
+        function showSpaModal(id) {
+            const modal = document.getElementById(id);
+            if(modal) {
+                modal.classList.add('active');
+                modal.classList.remove('visibility-hidden');
+                document.body.style.overflow = 'hidden';
+            }
+        }
+
+        function closeSpaModal(id) {
+            const modal = document.getElementById(id);
+            if(modal) {
+                modal.classList.remove('active');
+                setTimeout(() => modal.classList.add('visibility-hidden'), 500);
+                document.body.style.overflow = 'auto';
+            }
+        }
+
+        function toast(msg, type = 'success') {
+            const el = document.createElement('div');
+            const colors = type === 'success' ? 'bg-slate-900 border-emerald-500/30' : 'bg-rose-900 border-rose-500/30';
+            const icon = type === 'success' ? 'fa-check-circle text-emerald-400' : 'fa-exclamation-circle text-rose-400';
+            
+            el.className = `fixed bottom-10 right-10 ${colors} text-white px-8 py-5 rounded-[2rem] shadow-2xl z-[3000] font-bold text-sm animate-fade-up border backdrop-blur-md flex items-center gap-3 transition-all duration-500`;
+            el.innerHTML = `<i class="fas ${icon}"></i> <span>${msg}</span>`;
+            document.body.appendChild(el);
+            setTimeout(() => {
+                el.classList.add('opacity-0', 'translate-y-4');
+                setTimeout(() => el.remove(), 500);
+            }, 4000);
+        }
+
+        async function fetchSpa(url, options = {}) {
+            const defaultOptions = {
+                headers: {
+                    'X-CSRF-TOKEN': window.spaConfig.csrf,
+                    'X-Requested-With': 'XMLHttpRequest',
+                    'Accept': 'application/json',
+                    'Content-Type': 'application/json'
+                }
+            };
+            return fetch(url, { ...defaultOptions, ...options });
+        }
+    </script>
+
     <style>
         /* ===== GLOBAL PREFERENCES ===== */
         :root {
@@ -483,13 +535,9 @@
                class="nav-item {{ request()->routeIs('secretaire.patients.*') ? 'active' : '' }}">
                 <i class="fa-solid fa-hospital-user"></i> Patients
             </a>
-            <a href="{{ route('admin.specialites.index') }}"
-               class="nav-item {{ request()->routeIs('admin.specialites.*') ? 'active' : '' }}">
-                <i class="fa-solid fa-stethoscope"></i> Spécialités
-            </a>
-            <a href="{{ route('admin.departements.index') }}"
-               class="nav-item {{ request()->routeIs('admin.departements.*') ? 'active' : '' }}">
-                <i class="fa-solid fa-building-columns"></i> Départements
+            <a href="{{ route('admin.services.index') }}"
+               class="nav-item {{ request()->routeIs('admin.services.*') ? 'active' : '' }}">
+                <i class="fa-solid fa-hospital"></i> Services
             </a>
             <a href="{{ route('admin.secretaries.index') }}"
                class="nav-item {{ request()->routeIs('admin.secretaries.*') ? 'active' : '' }}">

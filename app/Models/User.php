@@ -13,7 +13,7 @@ class User extends Authenticatable
 
     protected $fillable = [
         'name', 'email', 'password', 'role', 'phone', 'address', 
-        'birth_date', 'specialite_id', 'departement_id', 'avatar',
+        'birth_date', 'specialite_id', 'service_id', 'avatar',
     ];
 
     protected $hidden = [
@@ -44,9 +44,9 @@ class User extends Authenticatable
         return $this->belongsTo(Specialite::class);
     }
 
-    public function departement()
+    public function service()
     {
-        return $this->belongsTo(Departement::class);
+        return $this->belongsTo(Service::class, 'service_id');
     }
 
     public function getAvatarUrlAttribute()

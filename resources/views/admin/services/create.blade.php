@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('page_title', 'Ajouter un département')
+@section('page_title', 'Ajouter un service')
 @section('page_subtitle', 'Créer un nouveau service')
 
 @section('content')
@@ -158,33 +158,33 @@
             <i class="fas fa-plus-circle text-cyan-300 text-xs"></i>
             <span class="text-white/80 text-xs font-semibold tracking-wider">NOUVEAU SERVICE</span>
         </div>
-        <h1 class="text-white text-2xl lg:text-3xl font-bold mb-1">Ajouter un département</h1>
-        <p class="text-white/60 text-sm">Créez un nouveau service ou département</p>
+        <h1 class="text-white text-2xl lg:text-3xl font-bold mb-1">Ajouter un service</h1>
+        <p class="text-white/60 text-sm">Créez un nouveau service médical</p>
     </div>
 </div>
 
 <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
     <!-- Formulaire -->
     <div class="lg:col-span-2 form-card animate-fade" style="animation-delay: 0.1s">
-        <form action="{{ route('admin.departements.store') }}" method="POST">
+        <form action="{{ route('admin.services.store') }}" method="POST">
             @csrf
 
             <div class="form-section">
                 <div class="section-title">
                     <i class="fas fa-info-circle"></i>
-                    <span>Informations du département</span>
+                    <span>Informations du service</span>
                 </div>
                 
                 <div class="space-y-5">
                     <div>
-                        <label class="form-label">Nom du département <span class="required">*</span></label>
-                        <input type="text" name="nom" class="form-input @error('nom') is-invalid @enderror" value="{{ old('nom') }}" required placeholder="Ex: Cardiologie, Urgences, Pédiatrie...">
+                        <label class="form-label">Nom du service <span class="required">*</span></label>
+                        <input type="text" name="nom" class="form-input @error('nom') is-invalid @enderror" value="{{ old('nom') }}" required placeholder="Ex: Cardiologie, Dentaire, Pédiatrie...">
                         @error('nom') <div class="text-red-500 text-xs mt-1">{{ $message }}</div> @enderror
                     </div>
                     
                     <div>
                         <label class="form-label">Description</label>
-                        <textarea name="description" class="form-input @error('description') is-invalid @enderror" rows="4" placeholder="Description du département, ses missions et services...">{{ old('description') }}</textarea>
+                        <textarea name="description" class="form-input @error('description') is-invalid @enderror" rows="4" placeholder="Description du service et ses missions...">{{ old('description') }}</textarea>
                         @error('description') <div class="text-red-500 text-xs mt-1">{{ $message }}</div> @enderror
                     </div>
                 </div>
@@ -193,7 +193,7 @@
             <!-- Actions -->
             <div class="form-section border-t border-slate-100">
                 <div class="flex justify-end gap-3">
-                    <a href="{{ route('admin.departements.index') }}" class="btn-cancel">
+                    <a href="{{ route('admin.services.index') }}" class="btn-cancel">
                         <i class="fas fa-times mr-2"></i> Annuler
                     </a>
                     <button type="submit" class="btn-submit">
@@ -207,23 +207,23 @@
     <!-- Preview / Conseils -->
     <div class="animate-fade" style="animation-delay: 0.15s">
         <div class="preview-card">
-            <i class="fas fa-building text-4xl text-primary-blue mb-3"></i>
-            <h3 class="font-bold text-slate-800 mb-2">À quoi sert un département ?</h3>
+            <i class="fas fa-hospital text-4xl text-primary-blue mb-3"></i>
+            <h3 class="font-bold text-slate-800 mb-2">À quoi sert un service ?</h3>
             <p class="text-sm text-slate-500 mb-4">
-                Les départements organisent votre cabinet par spécialité ou service.
+                Les services regroupent plusieurs spécialités médicales.
             </p>
             <div class="text-left text-sm text-slate-600 space-y-2">
                 <div class="flex items-center gap-2">
                     <i class="fas fa-check-circle text-primary-light text-xs"></i>
-                    <span>Organiser les médecins par spécialité</span>
+                    <span>Regrouper les spécialités médicales</span>
                 </div>
                 <div class="flex items-center gap-2">
                     <i class="fas fa-check-circle text-primary-light text-xs"></i>
-                    <span>Assigner des secrétaires</span>
+                    <span>Affichage organisé pour les patients</span>
                 </div>
                 <div class="flex items-center gap-2">
                     <i class="fas fa-check-circle text-primary-light text-xs"></i>
-                    <span>Meilleure gestion des services</span>
+                    <span>Meilleure structure organisationnelle</span>
                 </div>
             </div>
         </div>

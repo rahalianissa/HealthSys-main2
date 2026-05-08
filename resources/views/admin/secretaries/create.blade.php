@@ -85,6 +85,7 @@
         padding: 12px 16px;
         width: 100%;
         transition: all 0.2s;
+        background-color: white;
     }
     
     .form-input:focus {
@@ -208,22 +209,22 @@
         <!-- Informations professionnelles -->
         <div class="form-section">
             <div class="section-title">
-                <i class="fas fa-building"></i>
+                <i class="fas fa-hospital"></i>
                 <span>Informations professionnelles</span>
             </div>
             
             <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
                 <div>
-                    <label class="form-label">Département <span class="required">*</span></label>
-                    <select name="departement_id" class="form-input @error('departement_id') is-invalid @enderror" required>
-                        <option value="">Sélectionner un département</option>
-                        @foreach($departements ?? [] as $departement)
-                            <option value="{{ $departement->id }}" {{ old('departement_id') == $departement->id ? 'selected' : '' }}>
-                                📁 {{ $departement->nom }}
+                    <label class="form-label">Service <span class="required">*</span></label>
+                    <select name="service_id" class="form-input @error('service_id') is-invalid @enderror" required>
+                        <option value="">Sélectionner un service</option>
+                        @foreach($services ?? [] as $service)
+                            <option value="{{ $service->id }}" {{ old('service_id') == $service->id ? 'selected' : '' }}>
+                                📁 {{ $service->nom }}
                             </option>
                         @endforeach
                     </select>
-                    @error('departement_id') <div class="text-red-500 text-xs mt-1">{{ $message }}</div> @enderror
+                    @error('service_id') <div class="text-red-500 text-xs mt-1">{{ $message }}</div> @enderror
                 </div>
             </div>
         </div>

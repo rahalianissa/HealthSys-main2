@@ -75,6 +75,7 @@
         padding: 12px 16px;
         width: 100%;
         transition: all 0.2s;
+        background-color: white;
     }
     
     .form-input:focus {
@@ -147,40 +148,6 @@
     .animate-fade {
         animation: fadeInUp 0.5s ease forwards;
     }
-    
-    .icon-preview {
-        width: 50px;
-        height: 50px;
-        background: var(--primary-bg);
-        border-radius: 16px;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 24px;
-        color: var(--primary-blue);
-    }
-    
-    .suggestions-list {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 8px;
-        margin-top: 10px;
-    }
-    
-    .suggestion-badge {
-        background: #f1f5f9;
-        padding: 6px 12px;
-        border-radius: 30px;
-        font-size: 12px;
-        color: #475569;
-        cursor: pointer;
-        transition: all 0.2s;
-    }
-    
-    .suggestion-badge:hover {
-        background: var(--primary-bg);
-        color: var(--primary-blue);
-    }
 </style>
 
 <!-- Form Header -->
@@ -191,7 +158,7 @@
             <span class="text-white/80 text-xs font-semibold tracking-wider">NOUVELLE SPÉCIALITÉ</span>
         </div>
         <h1 class="text-white text-2xl lg:text-3xl font-bold mb-1">Ajouter une spécialité</h1>
-        <p class="text-white/60 text-sm">Créez une nouvelle spécialité médicale pour le cabinet</p>
+        <p class="text-white/60 text-sm">Créez une nouvelle spécialité médicale et affectez-la à un service</p>
     </div>
 </div>
 
@@ -206,48 +173,30 @@
                 <span>Informations de la spécialité</span>
             </div>
             
-            <div class="grid grid-cols-1 gap-6">
-                <div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="md:col-span-1">
                     <label class="form-label">Nom de la spécialité <span class="required">*</span></label>
-                    <input type="text" name="nom" class="form-input @error('nom') is-invalid @enderror" value="{{ old('nom') }}" required placeholder="Ex: Cardiologie, Dermatologie...">
+                    <input type="text" name="nom" class="form-input @error('nom') is-invalid @enderror" value="{{ old('nom') }}" required placeholder="Ex: Cardiologue, Dentiste...">
                     @error('nom') <div class="text-red-500 text-xs mt-1">{{ $message }}</div> @enderror
-                    
-                    <!-- Suggestions -->
-                    <div class="suggestions-list">
-                        <span class="suggestion-badge" onclick="document.querySelector('input[name=nom]').value = this.innerText;">Cardiologie</span>
-                        <span class="suggestion-badge" onclick="document.querySelector('input[name=nom]').value = this.innerText;">Dermatologie</span>
-                        <span class="suggestion-badge" onclick="document.querySelector('input[name=nom]').value = this.innerText;">Pédiatrie</span>
-                        <span class="suggestion-badge" onclick="document.querySelector('input[name=nom]').value = this.innerText;">Gynécologie</span>
-                        <span class="suggestion-badge" onclick="document.querySelector('input[name=nom]').value = this.innerText;">Ophtalmologie</span>
-                        <span class="suggestion-badge" onclick="document.querySelector('input[name=nom]').value = this.innerText;">Neurologie</span>
-                    </div>
+                </div>
+
+                <div class="md:col-span-1">
+                    <label class="form-label">Service parent <span class="required">*</span></label>
+                    <select name="service_id" class="form-input @error('service_id') is-invalid @enderror" required>
+                        <option value="" disabled {{ !isset($selected_service_id) ? 'selected' : '' }}>Sélectionnez un service</option>
+                        @foreach($services as $service)
+                            <option value="{{ $service->id }}" {{ (old('service_id') == $service->id || (isset($selected_service_id) && $selected_service_id == $service->id)) ? 'selected' : '' }}>
+                                {{ $service->nom }}
+                            </option>
+                        @endforeach
+                    </select>
+                    @error('service_id') <div class="text-red-500 text-xs mt-1">{{ $message }}</div> @enderror
                 </div>
                 
-                <div>
+                <div class="md:col-span-2">
                     <label class="form-label">Description</label>
                     <textarea name="description" class="form-input @error('description') is-invalid @enderror" placeholder="Description de la spécialité...">{{ old('description') }}</textarea>
                     @error('description') <div class="text-red-500 text-xs mt-1">{{ $message }}</div> @enderror
-                    <div class="text-xs text-slate-400 mt-2">
-                        <i class="fas fa-info-circle mr-1"></i> Une description détaillée aide à mieux identifier la spécialité
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- Preview -->
-        <div class="form-section bg-slate-50/50">
-            <div class="section-title">
-                <i class="fas fa-eye"></i>
-                <span>Aperçu</span>
-            </div>
-            
-            <div class="flex items-center gap-4 p-4 bg-white rounded-xl border border-slate-200">
-                <div class="icon-preview">
-                    <i class="fas fa-stethoscope"></i>
-                </div>
-                <div>
-                    <div class="font-bold text-slate-800 text-lg" id="previewName">Nom de la spécialité</div>
-                    <div class="text-slate-500 text-sm" id="previewDesc">Description de la spécialité</div>
                 </div>
             </div>
         </div>
@@ -265,25 +214,5 @@
         </div>
     </form>
 </div>
-
-<script>
-    // Live preview
-    const nameInput = document.querySelector('input[name="nom"]');
-    const descInput = document.querySelector('textarea[name="description"]');
-    const previewName = document.getElementById('previewName');
-    const previewDesc = document.getElementById('previewDesc');
-    
-    if (nameInput) {
-        nameInput.addEventListener('input', function() {
-            previewName.textContent = this.value || 'Nom de la spécialité';
-        });
-    }
-    
-    if (descInput) {
-        descInput.addEventListener('input', function() {
-            previewDesc.textContent = this.value || 'Description de la spécialité';
-        });
-    }
-</script>
 
 @endsection

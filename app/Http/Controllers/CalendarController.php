@@ -47,9 +47,9 @@ class CalendarController extends Controller
                 $query->where('doctor_id', $doctorId);
             }
             // Si la secrétaire a un département, filtrer par les médecins de son département
-            elseif ($user->departement_id && !in_array($user->role, ['chef_medecine', 'admin'])) {
+            elseif ($user->service_id && !in_array($user->role, ['chef_medecine', 'admin'])) {
                 $query->whereHas('doctor', function($q) use ($user) {
-                    $q->where('departement_id', $user->departement_id);
+                    $q->where('service_id', $user->service_id);
                 });
             }
             
@@ -126,8 +126,8 @@ class CalendarController extends Controller
         $query = Doctor::with('user');
         
         // Filtrer par département si la secrétaire a un département
-        if ($user->departement_id && !in_array($user->role, ['chef_medecine', 'admin'])) {
-            $query->where('departement_id', $user->departement_id);
+        if ($user->service_id && !in_array($user->role, ['chef_medecine', 'admin'])) {
+            $query->where('service_id', $user->service_id);
         }
         
         $doctors = $query->get()->map(function($doctor) {

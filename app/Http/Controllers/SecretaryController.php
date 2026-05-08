@@ -3,8 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
-use App\Models\Departement;
-use App\Notifications\SystemNotification; // ⚠️ AJOUTER CETTE LIGNE
+use App\Models\Service;
+use App\Notifications\SystemNotification;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
@@ -17,21 +17,22 @@ class SecretaryController extends Controller
         $this->middleware('role:chef_medecine')->except(['dashboard', 'notifications', 'markAllNotifications', 'markNotificationRead']);
     }
 
-    public function dashboard()
-    {
-        return view('secretaire.dashboard');
-    }
-
     public function index()
     {
-        $secretaries = User::where('role', 'secretaire')->with('departement')->get();
-        return view('admin.secretaries.index', compact('secretaries'));
+        $secretaries = User::where('role', 'secretaire')->with('service')->get();
+        $services = Service::all();
+        
+        if (request()->ajax()) {
+            return response()->json($secretaries);
+        }
+
+        return view('admin.secretaries.index', compact('secretaries', 'services'));
     }
 
-    public function create()
+    public function show(User $secretary)
     {
-        $departements = Departement::all();
-        return view('admin.secretaries.create', compact('departements'));
+        if ($secretary->role != 'secretaire') abort(404);
+        return response()->json($secretary->load('service'));
     }
 
     public function store(Request $request)
@@ -40,40 +41,30 @@ class SecretaryController extends Controller
             'name' => 'required|string|max:255',
             'email' => 'required|email|unique:users',
             'phone' => 'required',
-            'departement_id' => 'required|exists:departements,id',
+            'service_id' => 'required|exists:services,id',
+            'password' => 'required|min:6'
         ]);
 
-        $password = substr(str_shuffle('abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789'), 0, 8);
-        
         $user = User::create([
             'name' => $request->name,
             'email' => $request->email,
-            'password' => Hash::make($password),
+            'password' => Hash::make($request->password),
             'role' => 'secretaire',
             'phone' => $request->phone,
             'address' => $request->address,
             'birth_date' => $request->birth_date,
-            'departement_id' => $request->departement_id,
+            'service_id' => $request->service_id,
         ]);
 
-        // Envoyer email avec mot de passe
-        Mail::send('emails.secretary-welcome', [
-            'name' => $user->name,
-            'email' => $user->email,
-            'password' => $password,
-            'loginUrl' => route('login')
-        ], function ($message) use ($user) {
-            $message->to($user->email)->subject('Bienvenue sur HealthSys - Vos identifiants');
-        });
+        if ($request->ajax()) {
+            return response()->json([
+                'success' => true,
+                'message' => 'Secrétaire ajoutée avec succès',
+                'secretary' => $user->load('service')
+            ]);
+        }
 
-        return redirect()->route('admin.secretaries.index')->with('success', '✅ Secrétaire ajoutée ! Email envoyé.');
-    }
-
-    public function edit(User $secretary)
-    {
-        if ($secretary->role != 'secretaire') abort(404);
-        $departements = Departement::all();
-        return view('admin.secretaries.edit', compact('secretary', 'departements'));
+        return redirect()->route('admin.secretaries.index');
     }
 
     public function update(Request $request, User $secretary)
@@ -84,7 +75,7 @@ class SecretaryController extends Controller
             'name' => 'required|string|max:255',
             'email' => 'required|email|unique:users,email,' . $secretary->id,
             'phone' => 'required',
-            'departement_id' => 'required|exists:departements,id',
+            'service_id' => 'required|exists:services,id',
         ]);
 
         $secretary->update([
@@ -93,51 +84,39 @@ class SecretaryController extends Controller
             'phone' => $request->phone,
             'address' => $request->address,
             'birth_date' => $request->birth_date,
-            'departement_id' => $request->departement_id,
+            'service_id' => $request->service_id,
         ]);
 
         if ($request->filled('password')) {
             $secretary->update(['password' => Hash::make($request->password)]);
         }
 
-        return redirect()->route('admin.secretaries.index')->with('success', 'Secrétaire modifiée');
+        if ($request->ajax()) {
+            return response()->json([
+                'success' => true,
+                'message' => 'Secrétaire mise à jour',
+                'secretary' => $secretary->load('service')
+            ]);
+        }
+
+        return redirect()->route('admin.secretaries.index');
     }
 
     public function destroy(User $secretary)
     {
         if ($secretary->role != 'secretaire') abort(404);
         $secretary->delete();
-        return redirect()->route('admin.secretaries.index')->with('success', 'Secrétaire supprimée');
-    }
 
-    // ==================== 🔔 NOTIFICATIONS SECRÉTAIRE ====================
-    
-    /**
-     * Afficher toutes les notifications de la secrétaire
-     */
-    public function notifications()
-    {
-        return view('secretaire.notifications');
-    }
-
-    /**
-     * Marquer toutes les notifications comme lues
-     */
-    public function markAllNotifications()
-    {
-        auth()->user()->unreadNotifications->markAsRead();
-        return redirect()->back()->with('success', 'Toutes les notifications ont été marquées comme lues');
-    }
-
-    /**
-     * Marquer une notification spécifique comme lue
-     */
-    public function markNotificationRead($id)
-    {
-        $notification = auth()->user()->notifications()->find($id);
-        if ($notification) {
-            $notification->markAsRead();
+        if (request()->ajax()) {
+            return response()->json(['success' => true, 'message' => 'Secrétaire supprimée']);
         }
-        return redirect()->back()->with('success', 'Notification marquée comme lue');
+
+        return redirect()->route('admin.secretaries.index');
     }
+
+    // --- AUTRES MÉTHODES ---
+    public function dashboard() { return view('secretaire.dashboard'); }
+    public function notifications() { return view('secretaire.notifications'); }
+    public function markAllNotifications() { auth()->user()->unreadNotifications->markAsRead(); return back(); }
+    public function markNotificationRead($id) { $n = auth()->user()->notifications()->find($id); if($n) $n->markAsRead(); return back(); }
 }

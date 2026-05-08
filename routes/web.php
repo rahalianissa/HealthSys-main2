@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\MessageController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\PatientController;
 use App\Http\Controllers\DoctorController;
@@ -12,7 +13,7 @@ use App\Http\Controllers\ReportController;
 use App\Http\Controllers\ExportController;
 use App\Http\Controllers\SecretaryController;
 use App\Http\Controllers\SpecialiteController;
-use App\Http\Controllers\DepartementController;
+use App\Http\Controllers\ServiceController;
 use App\Http\Controllers\ComptabiliteController;
 use App\Http\Controllers\DocumentController;
 use App\Http\Controllers\PaymentController;
@@ -46,6 +47,9 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications');
     Route::post('/notifications/{id}/mark-as-read', [NotificationController::class, 'markAsRead'])->name('notifications.mark-read');
     Route::post('/notifications/mark-all-as-read', [NotificationController::class, 'markAllAsRead'])->name('notifications.mark-all');
+    
+    // Routes messages & demandes
+    Route::resource('messages', MessageController::class);
     
     // Dashboard redirection selon rôle
     Route::get('/dashboard', function () {
@@ -239,7 +243,7 @@ Route::middleware(['auth', 'role:chef_medecine'])->prefix('admin')->name('admin.
     Route::resource('doctors', DoctorController::class);
     Route::resource('secretaries', SecretaryController::class);
     Route::resource('specialites', SpecialiteController::class);
-    Route::resource('departements', DepartementController::class);
+    Route::resource('services', ServiceController::class);
     Route::get('/reports', [ReportController::class, 'index'])->name('reports');
     Route::get('/reports/monthly', [ReportController::class, 'monthly'])->name('reports.monthly');
     Route::get('/reports/yearly', [ReportController::class, 'yearly'])->name('reports.yearly');

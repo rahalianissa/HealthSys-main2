@@ -87,6 +87,7 @@
         padding: 12px 16px;
         width: 100%;
         transition: all 0.2s;
+        background-color: white;
     }
     
     .form-input:focus {
@@ -236,11 +237,6 @@
                 </div>
                 
                 <div>
-                    <label class="form-label">Prénom</label>
-                    <input type="text" name="prenom" class="form-input" value="{{ old('prenom', $secretary->prenom ?? '') }}" placeholder="Prénom (optionnel)">
-                </div>
-                
-                <div>
                     <label class="form-label">Email <span class="required">*</span></label>
                     <input type="email" name="email" class="form-input @error('email') is-invalid @enderror" value="{{ old('email', $secretary->email) }}" required>
                     @error('email') <div class="text-red-500 text-xs mt-1">{{ $message }}</div> @enderror
@@ -250,11 +246,6 @@
                     <label class="form-label">Téléphone <span class="required">*</span></label>
                     <input type="text" name="phone" class="form-input @error('phone') is-invalid @enderror" value="{{ old('phone', $secretary->phone) }}" required>
                     @error('phone') <div class="text-red-500 text-xs mt-1">{{ $message }}</div> @enderror
-                </div>
-                
-                <div>
-                    <label class="form-label">CIN</label>
-                    <input type="text" name="cin" class="form-input" value="{{ old('cin', $secretary->cin ?? '') }}" placeholder="Carte d'identité nationale">
                 </div>
                 
                 <div>
@@ -274,22 +265,22 @@
         <!-- Informations professionnelles -->
         <div class="form-section">
             <div class="section-title">
-                <i class="fas fa-building"></i>
+                <i class="fas fa-hospital"></i>
                 <span>Informations professionnelles</span>
             </div>
             
             <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
                 <div>
-                    <label class="form-label">Département <span class="required">*</span></label>
-                    <select name="departement_id" class="form-input @error('departement_id') is-invalid @enderror" required>
-                        <option value="">Sélectionner un département</option>
-                        @foreach($departements as $departement)
-                            <option value="{{ $departement->id }}" {{ old('departement_id', $secretary->departement_id) == $departement->id ? 'selected' : '' }}>
-                                {{ $departement->nom }}
+                    <label class="form-label">Service <span class="required">*</span></label>
+                    <select name="service_id" class="form-input @error('service_id') is-invalid @enderror" required>
+                        <option value="">Sélectionner un service</option>
+                        @foreach($services as $service)
+                            <option value="{{ $service->id }}" {{ old('service_id', $secretary->service_id) == $service->id ? 'selected' : '' }}>
+                                {{ $service->nom }}
                             </option>
                         @endforeach
                     </select>
-                    @error('departement_id') <div class="text-red-500 text-xs mt-1">{{ $message }}</div> @enderror
+                    @error('service_id') <div class="text-red-500 text-xs mt-1">{{ $message }}</div> @enderror
                 </div>
             </div>
         </div>

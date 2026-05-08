@@ -1,501 +1,326 @@
 @extends('layouts.app')
 
 @section('page_title', 'Gestion des médecins')
-@section('page_subtitle', 'Liste et gestion des médecins du cabinet')
+@section('page_subtitle', 'Interface dynamique du corps médical')
 
 @section('content')
 
+<!-- --- STYLE PRÉMIUM --- -->
 <style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap');
+    
     :root {
-        --primary-blue: #023E8A;
-        --primary-dark: #03045E;
-        --primary-light: #0077B6;
-        --primary-lighter: #00B4D8;
-        --primary-soft: #48CAE4;
-        --primary-bg: #CAF0F8;
-        --success: #10B981;
-        --warning: #F59E0B;
-        --danger: #EF4444;
-        --info: #3B82F6;
+        --premium-blue: #0A84FF;
+        --premium-bg: #f8fafc;
     }
 
-    .page-header {
-        background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary-blue) 100%);
-        border-radius: 24px;
-        padding: 30px;
-        margin-bottom: 32px;
+    body { font-family: 'Plus Jakarta Sans', sans-serif; }
+
+    .premium-card {
+        background: white;
+        border-radius: 2.5rem;
+        border: 1px solid rgba(0,0,0,0.03);
+        transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        overflow: hidden;
+    }
+
+    .premium-card:hover {
+        transform: translateY(-10px);
+        box-shadow: 0 30px 60px -15px rgba(0,0,0,0.1);
+    }
+
+    .premium-header {
+        background: linear-gradient(135deg, #001D3D 0%, #003566 100%);
+        border-radius: 2.5rem;
+        padding: 3rem;
+        margin-bottom: 3rem;
         position: relative;
         overflow: hidden;
     }
-    
-    .page-header::before {
+
+    .premium-header::after {
         content: '';
         position: absolute;
-        top: -30%;
+        top: -50%;
         right: -10%;
-        width: 250px;
-        height: 250px;
-        background: radial-gradient(circle, rgba(255,255,255,0.08) 0%, transparent 70%);
+        width: 400px;
+        height: 400px;
+        background: radial-gradient(circle, rgba(10, 132, 255, 0.15) 0%, transparent 70%);
         border-radius: 50%;
     }
-    
-    .page-header::after {
-        content: '';
-        position: absolute;
-        bottom: -30%;
-        left: -10%;
-        width: 200px;
-        height: 200px;
-        background: radial-gradient(circle, rgba(255,255,255,0.05) 0%, transparent 70%);
-        border-radius: 50%;
-    }
-    
-    .stats-card {
+
+    .btn-spa-create {
         background: white;
-        border-radius: 20px;
-        padding: 20px;
-        transition: all 0.3s ease;
-        border: 1px solid #e2e8f0;
-    }
-    
-    .stats-card:hover {
-        transform: translateY(-4px);
-        border-color: var(--primary-lighter);
-        box-shadow: 0 10px 25px -5px rgba(0, 119, 182, 0.1);
-    }
-    
-    .stats-icon {
-        width: 48px;
-        height: 48px;
-        border-radius: 14px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 20px;
-    }
-    
-    .stats-value {
-        font-size: 28px;
+        color: #001D3D;
         font-weight: 800;
-        color: var(--primary-dark);
+        padding: 1rem 2.5rem;
+        border-radius: 1.25rem;
+        transition: all 0.3s;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.1);
     }
-    
-    .doctor-card {
-        background: white;
-        border-radius: 20px;
-        transition: all 0.3s ease;
-        border: 1px solid #e2e8f0;
-        overflow: hidden;
-    }
-    
-    .doctor-card:hover {
-        transform: translateY(-4px);
-        border-color: var(--primary-lighter);
-        box-shadow: 0 10px 25px -5px rgba(0, 119, 182, 0.1);
-    }
-    
-    .doctor-avatar {
-        width: 70px;
-        height: 70px;
-        border-radius: 20px;
-        background: linear-gradient(135deg, var(--primary-light), var(--primary-lighter));
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 28px;
-        font-weight: 700;
-        color: white;
-        box-shadow: 0 4px 10px rgba(0, 119, 182, 0.2);
-    }
-    
-    .specialty-badge {
-        display: inline-flex;
-        align-items: center;
-        padding: 4px 12px;
-        border-radius: 30px;
-        font-size: 11px;
-        font-weight: 700;
-        background: var(--primary-bg);
-        color: var(--primary-blue);
-    }
-    
-    .btn-action {
-        width: 34px;
-        height: 34px;
-        border-radius: 10px;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        transition: all 0.2s;
-    }
-    
-    .btn-action:hover {
+
+    .btn-spa-create:hover {
         transform: scale(1.05);
+        box-shadow: 0 15px 40px rgba(0,0,0,0.2);
     }
-    
-    @keyframes fadeInUp {
-        from {
-            opacity: 0;
-            transform: translateY(30px);
-        }
-        to {
-            opacity: 1;
-            transform: translateY(0);
-        }
-    }
-    
-    .animate-fade-up {
-        animation: fadeInUp 0.5s ease forwards;
-    }
-    
-    .search-input {
-        border: 1px solid #e2e8f0;
-        border-radius: 14px;
-        padding: 12px 16px;
-        transition: all 0.2s;
-        width: 100%;
-    }
-    
-    .search-input:focus {
-        outline: none;
-        border-color: var(--primary-lighter);
-        box-shadow: 0 0 0 3px rgba(0, 180, 216, 0.1);
-    }
-    
-    .empty-state {
-        text-align: center;
-        padding: 60px 20px;
-    }
-    
-    .empty-state-icon {
+
+    .doctor-avatar-circle {
         width: 80px;
         height: 80px;
-        background: var(--primary-bg);
-        border-radius: 50%;
+        border-radius: 30px;
+        background: linear-gradient(135deg, #E0F2FE 0%, #BAE6FD 100%);
         display: flex;
         align-items: center;
         justify-content: center;
-        margin: 0 auto 20px;
+        font-size: 32px;
+        font-weight: 800;
+        color: #0369A1;
+        border: 4px solid white;
+        box-shadow: 0 10px 20px rgba(0,0,0,0.05);
     }
-    
-    .empty-state-icon i {
-        font-size: 36px;
-        color: var(--primary-blue);
+
+    .premium-input {
+        background: rgba(241, 245, 249, 0.5);
+        border: 1px solid #E2E8F0;
+        border-radius: 1.25rem;
+        padding: 1rem 1.5rem;
+        width: 100%;
+        font-weight: 500;
+        transition: all 0.3s;
     }
+
+    .premium-input:focus {
+        background: white;
+        border-color: var(--premium-blue);
+        box-shadow: 0 0 0 5px rgba(10, 132, 255, 0.1);
+        outline: none;
+    }
+
+    .btn-premium-save {
+        background: linear-gradient(135deg, #0A84FF 0%, #0056B3 100%);
+        color: white;
+        font-weight: 800;
+        padding: 1rem;
+        border-radius: 1.25rem;
+        width: 100%;
+        transition: all 0.3s;
+        box-shadow: 0 10px 25px -5px rgba(10, 132, 255, 0.4);
+    }
+
+    .btn-premium-save:hover { transform: translateY(-2px); box-shadow: 0 15px 30px -5px rgba(10, 132, 255, 0.5); }
 </style>
 
-<!-- Page Header -->
-<div class="page-header animate-fade-up">
-    <div class="relative z-10 flex justify-between items-center flex-wrap gap-4">
+<!-- --- HEADER --- -->
+<div class="premium-header animate-fade-up">
+    <div class="flex justify-between items-center relative z-10">
         <div>
-            <div class="inline-flex items-center gap-2 bg-white/10 rounded-full px-3 py-1 mb-3">
-                <i class="fas fa-user-md text-cyan-300 text-xs"></i>
-                <span class="text-white/80 text-xs font-semibold tracking-wider">CORPS MÉDICAL</span>
-            </div>
-            <h1 class="text-white text-2xl lg:text-3xl font-bold mb-1">Médecins</h1>
-            <p class="text-white/60 text-sm">Gestion des médecins et spécialistes du cabinet</p>
+            <span class="text-blue-400 font-bold text-xs tracking-[0.3em] uppercase mb-2 block">DÉPARTEMENT MÉDICAL</span>
+            <h1 class="text-white text-4xl font-extrabold tracking-tight">Médecins & Spécialistes</h1>
         </div>
-        <a href="{{ route('admin.doctors.create') }}" class="inline-flex items-center gap-2 bg-white text-primary-blue px-5 py-2.5 rounded-xl font-semibold text-sm hover:bg-slate-50 transition-all shadow-lg">
-            <i class="fas fa-plus-circle"></i>
-            <span>Ajouter un médecin</span>
-        </a>
+        <button onclick="openDoctorModal()" class="btn-spa-create flex items-center gap-3">
+            <i class="fas fa-user-md text-blue-500"></i>
+            Ajouter un médecin
+        </button>
     </div>
 </div>
 
-<!-- Statistiques Cards -->
-<div class="grid grid-cols-1 md:grid-cols-4 gap-5 mb-8">
-    
-    <div class="stats-card animate-fade-up" style="animation-delay: 0.05s">
-        <div class="flex items-center justify-between">
-            <div>
-                <div class="text-slate-400 text-xs font-semibold uppercase mb-1">Total médecins</div>
-                <div class="stats-value">{{ $doctors->count() }}</div>
+<!-- --- GRID --- -->
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8" id="doctorsGrid">
+    @foreach($doctors as $doctor)
+    <div class="premium-card p-8 flex flex-col group" id="doctor-{{ $doctor->id }}">
+        <div class="flex justify-between items-start mb-8">
+            <div class="doctor-avatar-circle">
+                {{ strtoupper(substr($doctor->user->name, 0, 1)) }}
             </div>
-            <div class="stats-icon" style="background: rgba(2, 62, 138, 0.1); color: var(--primary-blue);">
-                <i class="fas fa-user-md"></i>
+            <div class="flex gap-2">
+                <button onclick="editDoctor({{ $doctor->id }})" class="w-10 h-10 rounded-xl bg-slate-50 text-slate-400 hover:text-amber-500 hover:bg-amber-50 transition-all flex items-center justify-center">
+                    <i class="fas fa-edit"></i>
+                </button>
+                <button onclick="deleteDoctor({{ $doctor->id }})" class="w-10 h-10 rounded-xl bg-slate-50 text-slate-400 hover:text-rose-500 hover:bg-rose-50 transition-all flex items-center justify-center">
+                    <i class="fas fa-trash-alt"></i>
+                </button>
+            </div>
+        </div>
+
+        <h3 class="text-2xl font-extrabold text-slate-800 mb-1 doctor-name">Dr. {{ $doctor->user->name }}</h3>
+        <p class="text-blue-500 font-bold text-xs uppercase tracking-widest mb-6 doctor-specialty">{{ $doctor->specialty }}</p>
+        
+        <div class="space-y-4 mb-8">
+            <div class="flex items-center gap-4 p-4 bg-slate-50 rounded-2xl border border-slate-100/50">
+                <div class="w-8 h-8 rounded-lg bg-white flex items-center justify-center text-slate-400 shadow-sm"><i class="fas fa-envelope text-xs"></i></div>
+                <span class="text-sm font-semibold text-slate-600 truncate doctor-email">{{ $doctor->user->email }}</span>
+            </div>
+            <div class="flex items-center gap-4 p-4 bg-slate-50 rounded-2xl border border-slate-100/50">
+                <div class="w-8 h-8 rounded-lg bg-white flex items-center justify-center text-slate-400 shadow-sm"><i class="fas fa-phone text-xs"></i></div>
+                <span class="text-sm font-semibold text-slate-600 doctor-phone">{{ $doctor->user->phone }}</span>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-4 mt-auto">
+            <div class="p-4 bg-blue-50 rounded-2xl border border-blue-100">
+                <p class="text-[10px] font-black text-blue-400 uppercase tracking-widest mb-1">RDV</p>
+                <p class="text-xl font-black text-blue-700">{{ $doctor->appointments->count() }}</p>
+            </div>
+            <div class="p-4 bg-emerald-50 rounded-2xl border border-emerald-100">
+                <p class="text-[10px] font-black text-emerald-400 uppercase tracking-widest mb-1">Honoraires</p>
+                <p class="text-xl font-black text-emerald-700">{{ number_format($doctor->consultation_fee, 0) }} DT</p>
             </div>
         </div>
     </div>
-    
-    <div class="stats-card animate-fade-up" style="animation-delay: 0.1s">
-        <div class="flex items-center justify-between">
-            <div>
-                <div class="text-slate-400 text-xs font-semibold uppercase mb-1">Spécialités</div>
-                <div class="stats-value">{{ $doctors->pluck('specialty')->unique()->count() }}</div>
-            </div>
-            <div class="stats-icon" style="background: rgba(0, 180, 216, 0.1); color: var(--primary-lighter);">
-                <i class="fas fa-stethoscope"></i>
-            </div>
-        </div>
-    </div>
-    
-    <div class="stats-card animate-fade-up" style="animation-delay: 0.15s">
-        <div class="flex items-center justify-between">
-            <div>
-                <div class="text-slate-400 text-xs font-semibold uppercase mb-1">Consultations</div>
-                <div class="stats-value">{{ $doctors->sum(function($d) { return $d->appointments->count(); }) }}</div>
-            </div>
-            <div class="stats-icon" style="background: rgba(16, 185, 129, 0.1); color: var(--success);">
-                <i class="fas fa-calendar-check"></i>
-            </div>
-        </div>
-    </div>
-    
-    <div class="stats-card animate-fade-up" style="animation-delay: 0.2s">
-        <div class="flex items-center justify-between">
-            <div>
-                <div class="text-slate-400 text-xs font-semibold uppercase mb-1">Honoraire moyen</div>
-                <div class="stats-value">{{ number_format($doctors->avg('consultation_fee') ?? 0, 0) }} DT</div>
-            </div>
-            <div class="stats-icon" style="background: rgba(239, 68, 68, 0.1); color: var(--danger);">
-                <i class="fas fa-tag"></i>
-            </div>
-        </div>
-    </div>
+    @endforeach
 </div>
 
-<!-- Barre de recherche -->
-<div class="bg-white rounded-2xl p-4 mb-6 shadow-sm border border-slate-100 animate-fade-up" style="animation-delay: 0.25s">
-    <div class="flex flex-col md:flex-row gap-4">
-        <div class="flex-1 relative">
-            <i class="fas fa-search absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
-            <input type="text" id="searchInput" placeholder="Rechercher par nom, email, spécialité..." class="search-input pl-10">
-        </div>
-        <div class="md:w-64">
-            <select id="specialtyFilter" class="search-input">
-                <option value="">Toutes les spécialités</option>
-                @php
-                    $specialties = $doctors->pluck('specialty')->unique()->sort();
-                @endphp
-                @foreach($specialties as $spec)
-                    <option value="{{ $spec }}">{{ $spec }}</option>
-                @endforeach
-            </select>
-        </div>
-        <div>
-            <button onclick="resetFilters()" class="px-5 py-2.5 border border-slate-200 rounded-xl text-slate-600 hover:bg-slate-50 transition-all text-sm font-medium">
-                <i class="fas fa-undo-alt mr-1"></i> Réinitialiser
-            </button>
-        </div>
-    </div>
-</div>
-
-<!-- Liste des médecins -->
-@if($doctors->count() > 0)
-    <div class="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6" id="doctorsGrid">
-        @foreach($doctors as $doctor)
-        <div class="doctor-card animate-fade-up doctor-item" style="animation-delay: {{ 0.3 + ($loop->iteration * 0.03) }}s"
-             data-name="{{ strtolower($doctor->user->name) }}"
-             data-email="{{ strtolower($doctor->user->email) }}"
-             data-specialty="{{ strtolower($doctor->specialty) }}">
-            
-            <div class="p-5">
-                <div class="flex items-start gap-4">
-                    <!-- Avatar -->
-                    <div class="doctor-avatar">
-                        {{ strtoupper(substr($doctor->user->name, 0, 1)) }}
-                    </div>
-                    
-                    <!-- Infos principales -->
-                    <div class="flex-1">
-                        <div class="flex items-start justify-between">
-                            <div>
-                                <h3 class="font-bold text-slate-800 text-lg">{{ $doctor->user->name }}</h3>
-                                <div class="flex items-center gap-2 mt-1">
-                                    <span class="specialty-badge">
-                                        <i class="fas fa-stethoscope mr-1 text-xs"></i>
-                                        {{ $doctor->specialty }}
-                                    </span>
-                                </div>
-                            </div>
-                            <div class="text-right">
-                                <div class="text-xs text-slate-400">Honoraire</div>
-                                <div class="font-bold text-primary-blue">{{ number_format($doctor->consultation_fee, 0) }} DT</div>
-                            </div>
-                        </div>
-                        
-                        <!-- Contact -->
-                        <div class="mt-4 space-y-1.5">
-                            <div class="flex items-center gap-2 text-sm text-slate-500">
-                                <i class="fas fa-envelope w-4 text-slate-400"></i>
-                                <span class="truncate">{{ $doctor->user->email }}</span>
-                            </div>
-                            <div class="flex items-center gap-2 text-sm text-slate-500">
-                                <i class="fas fa-phone w-4 text-slate-400"></i>
-                                <span>{{ $doctor->user->phone ?? 'Non renseigné' }}</span>
-                            </div>
-                            @if($doctor->registration_number)
-                            <div class="flex items-center gap-2 text-sm text-slate-500">
-                                <i class="fas fa-id-card w-4 text-slate-400"></i>
-                                <span class="text-xs">Matricule: {{ $doctor->registration_number }}</span>
-                            </div>
-                            @endif
-                        </div>
-                        
-                        <!-- Statistiques rapides -->
-                        <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between">
-                            <div class="flex items-center gap-3">
-                                <div class="text-center">
-                                    <div class="text-xs text-slate-400">RDV</div>
-                                    <div class="font-semibold text-slate-700">{{ $doctor->appointments->count() }}</div>
-                                </div>
-                                <div class="text-center">
-                                    <div class="text-xs text-slate-400">Consult.</div>
-                                    <div class="font-semibold text-slate-700">{{ $doctor->consultations->count() }}</div>
-                                </div>
-                            </div>
-                            
-                            <!-- Actions -->
-                            <div class="flex gap-2">
-                                <a href="{{ route('admin.doctors.edit', $doctor) }}" class="btn-action bg-amber-50 text-amber-600 hover:bg-amber-100" title="Modifier">
-                                    <i class="fas fa-edit"></i>
-                                </a>
-                                <form action="{{ route('admin.doctors.destroy', $doctor) }}" method="POST" class="inline" onsubmit="return confirm('Supprimer définitivement ce médecin ?')">
-                                    @csrf
-                                    @method('DELETE')
-                                    <button type="submit" class="btn-action bg-red-50 text-red-600 hover:bg-red-100" title="Supprimer">
-                                        <i class="fas fa-trash-alt"></i>
-                                    </button>
-                                </form>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+<!-- --- SPA MODAL MÉDECIN --- -->
+<x-premium-modal id="doctorModal" title="Profil Médecin" subtitle="Informations du praticien" maxWidth="max-width-xl">
+    <form id="doctorForm" class="grid grid-cols-1 md:grid-cols-2 gap-8">
+        @csrf
+        <input type="hidden" id="doctor_id_hidden">
+        
+        <!-- Section: Identité -->
+        <div class="space-y-6">
+            <h4 class="text-xs font-black text-slate-400 uppercase tracking-[0.3em]">Identité & Contact</h4>
+            <div>
+                <label class="block text-xs font-black text-slate-500 uppercase mb-3">Nom Complet</label>
+                <input type="text" id="doctor_name" class="premium-input" placeholder="Dr. Jean Dupont" required>
+            </div>
+            <div>
+                <label class="block text-xs font-black text-slate-500 uppercase mb-3">Email Professionnel</label>
+                <input type="email" id="doctor_email" class="premium-input" placeholder="jean.dupont@healthsys.com" required>
+            </div>
+            <div>
+                <label class="block text-xs font-black text-slate-500 uppercase mb-3">Téléphone</label>
+                <input type="text" id="doctor_phone" class="premium-input" placeholder="+216 55 555 555" required>
+            </div>
+            <div id="password_section">
+                <label class="block text-xs font-black text-slate-500 uppercase mb-3">Mot de Passe</label>
+                <input type="password" id="doctor_password" class="premium-input" placeholder="Min 6 caractères">
             </div>
         </div>
-        @endforeach
-    </div>
-    
-    <!-- Pagination -->
-    @if(method_exists($doctors, 'links'))
-    <div class="mt-8">
-        {{ $doctors->links() }}
-    </div>
-    @endif
-    
-@else
-    <div class="empty-state bg-white rounded-2xl border border-slate-100">
-        <div class="empty-state-icon">
-            <i class="fas fa-user-md"></i>
-        </div>
-        <h3 class="text-xl font-bold text-slate-700 mb-2">Aucun médecin</h3>
-        <p class="text-slate-500 mb-6">Commencez par ajouter votre premier médecin</p>
-        <a href="{{ route('admin.doctors.create') }}" class="inline-flex items-center gap-2 bg-primary-blue text-white px-6 py-3 rounded-xl font-semibold hover:bg-primary-dark transition-all">
-            <i class="fas fa-plus-circle"></i>
-            <span>Ajouter un médecin</span>
-        </a>
-    </div>
-@endif
 
+        <!-- Section: Professionnel -->
+        <div class="space-y-6">
+            <h4 class="text-xs font-black text-slate-400 uppercase tracking-[0.3em]">Expertise & Cabinet</h4>
+            <div>
+                <label class="block text-xs font-black text-slate-500 uppercase mb-3">Service Principal</label>
+                <select id="doctor_service_id" class="premium-input" required>
+                    @foreach($services as $s)
+                        <option value="{{ $s->id }}">{{ $s->nom }}</option>
+                    @endforeach
+                </select>
+            </div>
+            <div>
+                <label class="block text-xs font-black text-slate-500 uppercase mb-3">Spécialité</label>
+                <select id="doctor_specialty" class="premium-input">
+                    @foreach($specialites as $spec)
+                        <option value="{{ $spec->nom }}">{{ $spec->nom }}</option>
+                    @endforeach
+                </select>
+            </div>
+            <div>
+                <label class="block text-xs font-black text-slate-500 uppercase mb-3">Matricule</label>
+                <input type="text" id="doctor_reg" class="premium-input" placeholder="MED-12345" required>
+            </div>
+            <div>
+                <label class="block text-xs font-black text-slate-500 uppercase mb-3">Honoraires (DT)</label>
+                <input type="number" id="doctor_fee" class="premium-input" placeholder="150" required>
+            </div>
+            <div>
+                <label class="block text-xs font-black text-slate-500 uppercase mb-3">Pôle Médical</label>
+                <select id="doctor_specialite_id" class="premium-input">
+                    @foreach($specialites as $spec)
+                        <option value="{{ $spec->id }}">{{ $spec->nom }}</option>
+                    @endforeach
+                </select>
+            </div>
+        </div>
+
+        <div class="md:col-span-2 pt-6 flex gap-4">
+            <button type="button" onclick="closeSpaModal('doctorModal')" class="flex-1 py-4 font-bold text-slate-500 bg-slate-100 rounded-2xl hover:bg-slate-200 transition-all">Annuler</button>
+            <button type="submit" class="flex-1 btn-premium-save">Enregistrer le profil</button>
+        </div>
+    </form>
+</x-premium-modal>
+
+@endsection
+
+@section('scripts')
 <script>
-    // Filtrage des médecins
-    const searchInput = document.getElementById('searchInput');
-    const specialtyFilter = document.getElementById('specialtyFilter');
-    const doctorsGrid = document.getElementById('doctorsGrid');
-    
-    function filterDoctors() {
-        if (!doctorsGrid) return;
-        
-        const searchTerm = searchInput?.value.toLowerCase() || '';
-        const specialtyTerm = specialtyFilter?.value.toLowerCase() || '';
-        
-        const doctorItems = document.querySelectorAll('.doctor-item');
-        let visibleCount = 0;
-        
-        doctorItems.forEach(item => {
-            const name = item.dataset.name || '';
-            const email = item.dataset.email || '';
-            const specialty = item.dataset.specialty || '';
-            
-            const matchesSearch = searchTerm === '' || name.includes(searchTerm) || email.includes(searchTerm);
-            const matchesSpecialty = specialtyTerm === '' || specialty === specialtyTerm;
-            
-            if (matchesSearch && matchesSpecialty) {
-                item.style.display = '';
-                visibleCount++;
-                // Animation d'apparition
-                item.style.animation = 'fadeInUp 0.4s ease forwards';
-            } else {
-                item.style.display = 'none';
-            }
+    // --- LOGIQUE SPA MÉDECINS ---
+
+    function openDoctorModal(id = null) {
+        const f = document.getElementById('doctorForm');
+        const passSection = document.getElementById('password_section');
+        f.reset();
+        document.getElementById('doctor_id_hidden').value = '';
+        passSection.style.display = 'block';
+
+        if (id) {
+            passSection.style.display = 'none'; // Pas de changement de mot de passe ici par défaut
+            fetchSpa(`/admin/doctors/${id}`).then(r => r.json()).then(d => {
+                document.getElementById('doctor_id_hidden').value = d.id;
+                document.getElementById('doctor_name').value = d.user.name;
+                document.getElementById('doctor_email').value = d.user.email;
+                document.getElementById('doctor_phone').value = d.user.phone || '';
+                document.getElementById('doctor_service_id').value = d.service_id;
+                document.getElementById('doctor_specialty').value = d.specialty;
+                document.getElementById('doctor_reg').value = d.registration_number;
+                document.getElementById('doctor_fee').value = d.consultation_fee;
+                document.getElementById('doctor_specialite_id').value = d.user.specialite_id;
+            });
+        }
+        showSpaModal('doctorModal');
+    }
+
+    document.getElementById('doctorForm').onsubmit = async (e) => {
+        e.preventDefault();
+        const id = document.getElementById('doctor_id_hidden').value;
+        const method = id ? 'PUT' : 'POST';
+        const url = id ? `/admin/doctors/${id}` : '/admin/doctors';
+
+        const data = {
+            name: document.getElementById('doctor_name').value,
+            email: document.getElementById('doctor_email').value,
+            phone: document.getElementById('doctor_phone').value,
+            service_id: document.getElementById('doctor_service_id').value,
+            specialty: document.getElementById('doctor_specialty').value,
+            registration_number: document.getElementById('doctor_reg').value,
+            consultation_fee: document.getElementById('doctor_fee').value,
+            specialite_id: document.getElementById('doctor_specialite_id').value,
+        };
+
+        if(!id) data.password = document.getElementById('doctor_password').value;
+
+        const res = await fetchSpa(url, {
+            method,
+            body: JSON.stringify(data)
         });
-        
-        // Afficher un message si aucun résultat
-        let noResultsMsg = document.getElementById('noResultsMsg');
-        if (visibleCount === 0) {
-            if (!noResultsMsg) {
-                noResultsMsg = document.createElement('div');
-                noResultsMsg.id = 'noResultsMsg';
-                noResultsMsg.className = 'col-span-full text-center py-12';
-                noResultsMsg.innerHTML = `
-                    <div class="empty-state-icon mx-auto">
-                        <i class="fas fa-search"></i>
-                    </div>
-                    <h4 class="text-lg font-semibold text-slate-600 mb-1">Aucun résultat</h4>
-                    <p class="text-slate-400 text-sm">Aucun médecin ne correspond à votre recherche</p>
-                `;
-                doctorsGrid.appendChild(noResultsMsg);
+
+        const result = await res.json();
+        if(result.success) {
+            toast(result.message);
+            closeSpaModal('doctorModal');
+            if(!id) location.reload(); // Simple for new entries
+            else {
+                const card = document.getElementById(`doctor-${id}`);
+                card.querySelector('.doctor-name').textContent = `Dr. ${result.doctor.user.name}`;
+                card.querySelector('.doctor-specialty').textContent = result.doctor.specialty;
+                card.querySelector('.doctor-email').textContent = result.doctor.user.email;
+                card.querySelector('.doctor-phone').textContent = result.doctor.user.phone;
             }
-            noResultsMsg.style.display = 'block';
-        } else if (noResultsMsg) {
-            noResultsMsg.style.display = 'none';
+        }
+    };
+
+    async function deleteDoctor(id) {
+        if(confirm('Supprimer définitivement ce médecin ?')) {
+            const res = await fetchSpa(`/admin/doctors/${id}`, { method: 'DELETE' });
+            const result = await res.json();
+            if(result.success) {
+                document.getElementById(`doctor-${id}`).remove();
+                toast(result.message);
+            }
         }
     }
-    
-    function resetFilters() {
-        if (searchInput) searchInput.value = '';
-        if (specialtyFilter) specialtyFilter.value = '';
-        filterDoctors();
-    }
-    
-    if (searchInput) searchInput.addEventListener('keyup', filterDoctors);
-    if (specialtyFilter) specialtyFilter.addEventListener('change', filterDoctors);
+
+    function editDoctor(id) { openDoctorModal(id); }
 </script>
-
-<style>
-    /* Styles pour la pagination */
-    .pagination {
-        display: flex;
-        justify-content: center;
-        gap: 8px;
-        flex-wrap: wrap;
-    }
-    
-    .pagination .page-item {
-        list-style: none;
-    }
-    
-    .pagination .page-link {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        width: 40px;
-        height: 40px;
-        border-radius: 12px;
-        background: white;
-        border: 1px solid #e2e8f0;
-        color: #475569;
-        font-weight: 500;
-        transition: all 0.2s;
-        text-decoration: none;
-    }
-    
-    .pagination .page-link:hover {
-        background: var(--primary-bg);
-        border-color: var(--primary-lighter);
-        color: var(--primary-blue);
-    }
-    
-    .pagination .active .page-link {
-        background: var(--primary-blue);
-        border-color: var(--primary-blue);
-        color: white;
-    }
-    
-    .pagination .disabled .page-link {
-        opacity: 0.5;
-        cursor: not-allowed;
-    }
-</style>
-
 @endsection

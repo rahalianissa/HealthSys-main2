@@ -9,7 +9,7 @@ use App\Models\Prescription;
 use App\Models\Invoice;
 use App\Models\Consultation;
 use App\Models\Specialite;
-use App\Models\Departement;
+use App\Models\Service;
 use App\Models\User;
 use Illuminate\Http\Request;
 
@@ -60,7 +60,7 @@ class SearchController extends Controller
 
             // Départements & Spécialités
             $results['specialites'] = Specialite::where('nom', 'like', "%{$query}%")->limit(5)->get()->map(fn($s) => [
-                'name' => $s->nom, 'url' => route('admin.specialites.index')
+                'name' => $s->nom, 'url' => route('admin.services.index')
             ]);
         }
 
